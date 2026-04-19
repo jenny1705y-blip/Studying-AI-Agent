@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulsePlan | Study Support</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-left"></div>
+      <div class="ambient ambient-right"></div>
+
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Phase 1 Foundation</p>
+          <h1>PulsePlan builds your study day around what actually matters.</h1>
+          <p class="hero-text">
+            A study-support web app for task planning, exam preparation, carry-over
+            tracking, spaced review, and time-estimate reflection. This Phase 1 MVP is
+            designed so we can layer in AI planning, calendar sync, screen-time, and
+            caffeine intelligence next.
+          </p>
+
+          <div class="hero-actions">
+            <button id="generate-plan-btn" class="button button-primary">
+              Generate Today's Plan
+            </button>
+            <button id="reset-demo-btn" class="button button-secondary">
+              Restore Demo Data
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero-panel card">
+          <p class="panel-label">Today</p>
+          <div id="today-summary" class="today-summary"></div>
+          <div class="panel-footnote">
+            Phase 1 focuses on dependable planning habits before advanced automation.
+          </div>
+        </aside>
+      </header>
+
+      <main class="dashboard">
+        <section class="grid grid-stats">
+          <article class="card stat-card">
+            <p class="stat-label">Upcoming Exams</p>
+            <p id="exam-count" class="stat-value">0</p>
+            <p class="stat-note">Dates that should shape your study schedule first.</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Carry-Over Tasks</p>
+            <p id="carryover-count" class="stat-value">0</p>
+            <p class="stat-note">Incomplete work that needs to be pulled forward.</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Review Queue</p>
+            <p id="review-count" class="stat-value">0</p>
+            <p class="stat-note">Spaced reminders based on finished study sessions.</p>
+          </article>
+          <article class="card stat-card">
+            <p class="stat-label">Estimate Accuracy</p>
+            <p id="accuracy-rate" class="stat-value">0%</p>
+            <p class="stat-note">How close your estimated study time is to reality.</p>
+          </article>
+        </section>
+
+        <section class="grid grid-main">
+          <article class="card column">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Profile</p>
+                <h2>Student Snapshot</h2>
+              </div>
+            </div>
+
+            <form id="profile-form" class="stack-form">
+              <label>
+                Student name
+                <input id="student-name" name="studentName" type="text" placeholder="e.g. Yuna" required />
+              </label>
+              <label>
+                Daily focus hours
+                <input
+                  id="focus-hours"
+                  name="focusHours"
+                  type="number"
+                  min="1"
+                  max="16"
+                  step="0.5"
+                  placeholder="4"
+                  required
+                />
+              </label>
+              <label>
+                Target wake-up reminder
+                <input id="study-start" name="studyStart" type="time" required />
+              </label>
+              <button class="button button-primary" type="submit">Save Profile</button>
+            </form>
+          </article>
+
+          <article class="card column">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Input</p>
+                <h2>Add Exam</h2>
+              </div>
+            </div>
+
+            <form id="exam-form" class="stack-form">
+              <label>
+                Subject
+                <input id="exam-subject" name="subject" type="text" placeholder="Math" required />
+              </label>
+              <label>
+                Exam title
+                <input id="exam-title" name="title" type="text" placeholder="Midterm Unit 3" required />
+              </label>
+              <label>
+                Exam date
+                <input id="exam-date" name="date" type="date" required />
+              </label>
+              <button class="button button-primary" type="submit">Add Exam</button>
+            </form>
+          </article>
+
+          <article class="card column">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Planning</p>
+                <h2>Add Study Task</h2>
+              </div>
+            </div>
+
+            <form id="task-form" class="stack-form">
+              <label>
+                Subject
+                <input id="task-subject" name="subject" type="text" placeholder="Biology" required />
+              </label>
+              <label>
+                Task title
+                <input id="task-title" name="title" type="text" placeholder="Finish cell respiration notes" required />
+              </label>
+              <label>
+                Estimated minutes
+                <input id="task-estimate" name="estimateMinutes" type="number" min="15" step="15" placeholder="60" required />
+              </label>
+              <label>
+                Priority
+                <select id="task-priority" name="priority" required>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <label>
+                Due date
+                <input id="task-date" name="dueDate" type="date" required />
+              </label>
+              <button class="button button-primary" type="submit">Add Task</button>
+            </form>
+          </article>
+
+          <article class="card list-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Timeline</p>
+                <h2>Upcoming Exams</h2>
+              </div>
+              <span class="badge">Used for prioritization</span>
+            </div>
+            <div id="exam-list" class="review-list empty-state"></div>
+          </article>
+        </section>
+
+        <section class="grid grid-main">
+          <article class="card list-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Execution</p>
+                <h2>Today's Study Plan</h2>
+              </div>
+              <span class="badge">Auto-generated from exams + tasks</span>
+            </div>
+            <div id="plan-list" class="plan-list empty-state"></div>
+          </article>
+
+          <article class="card list-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Checklist</p>
+                <h2>Study Tasks</h2>
+              </div>
+              <span class="badge">Carry-over enabled</span>
+            </div>
+            <div id="task-list" class="task-list empty-state"></div>
+          </article>
+        </section>
+
+        <section class="grid grid-main">
+          <article class="card list-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Memory</p>
+                <h2>Review Queue</h2>
+              </div>
+              <span class="badge">2 / 7 / 21 day cycle</span>
+            </div>
+            <div id="review-list" class="review-list empty-state"></div>
+          </article>
+
+          <article class="card list-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Signals</p>
+                <h2>Phase 2 Hooks</h2>
+              </div>
+              <span class="badge">Reserved for future integrations</span>
+            </div>
+            <div class="future-grid">
+              <div class="future-card">
+                <p>AI Agent Planner</p>
+                <span>Use Gmail, Drive, and Calendar to assemble plans automatically.</span>
+              </div>
+              <div class="future-card">
+                <p>Screen-Time Insight</p>
+                <span>Use manual input or screenshot OCR before deeper OS integrations.</span>
+              </div>
+              <div class="future-card">
+                <p>Caffeine Guidance</p>
+                <span>Log intake, estimate sleep impact, and guide late-night decisions.</span>
+              </div>
+              <div class="future-card">
+                <p>Personalization</p>
+                <span>Learn from estimated versus actual task completion time.</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="task-item-template">
+      <article class="list-item">
+        <div>
+          <div class="item-header">
+            <h3></h3>
+            <span class="pill"></span>
+          </div>
+          <p class="item-meta"></p>
+          <p class="item-subtext"></p>
+        </div>
+        <div class="item-actions">
+          <button class="button button-ghost complete-task-btn">Complete</button>
+          <button class="button button-ghost log-time-btn">Log Actual Time</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="plan-item-template">
+      <article class="list-item plan-item">
+        <div>
+          <div class="item-header">
+            <h3></h3>
+            <span class="pill plan-pill"></span>
+          </div>
+          <p class="item-meta"></p>
+          <p class="item-subtext"></p>
+        </div>
+      </article>
+    </template>
+
+    <template id="review-item-template">
+      <article class="list-item">
+        <div>
+          <div class="item-header">
+            <h3></h3>
+            <span class="pill review-pill"></span>
+          </div>
+          <p class="item-meta"></p>
+          <p class="item-subtext"></p>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
